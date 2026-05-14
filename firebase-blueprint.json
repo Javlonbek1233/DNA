@@ -1,0 +1,71 @@
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "User account information and evolution progress",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "displayName": { "type": "string" },
+        "credits": { "type": "integer" },
+        "rank": { "type": "string" },
+        "unlockedGenes": { "type": "array", "items": { "type": "string" } },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName"]
+    },
+    "Species": {
+      "title": "AI Species",
+      "description": "Information about an AI-generated or customized species",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "dnaSequence": { "type": "string" },
+        "stats": {
+          "type": "object",
+          "properties": {
+            "adaptability": { "type": "number" },
+            "intelligence": { "type": "number" },
+            "survival": { "type": "number" },
+            "energy": { "type": "number" }
+          }
+        },
+        "traits": { "type": "array", "items": { "type": "string" } },
+        "imageUrl": { "type": "string" },
+        "isPublic": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "Battle": {
+      "title": "Evolution Battle",
+      "description": "A multiplayer battle session between two species",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "players": { "type": "array", "items": { "type": "string" } },
+        "species": { "type": "array", "items": { "type": "string" } },
+        "status": { "type": "string", "enum": ["waiting", "active", "completed"] },
+        "winnerId": { "type": "string" },
+        "logs": { "type": "array", "items": { "type": "string" } },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      }
+    }
+  },
+  "firestore": {
+    "users/{userId}": {
+      "schema": "User",
+      "description": "User profile data"
+    },
+    "species/{speciesId}": {
+      "schema": "Species",
+      "description": "Genetic records of discovered species"
+    },
+    "battles/{battleId}": {
+      "schema": "Battle",
+      "description": "Active and historical multiplayer battles"
+    }
+  }
+}

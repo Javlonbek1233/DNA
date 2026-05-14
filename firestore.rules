@@ -1,0 +1,49 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // User Rules
+    match /users/{userId} {
+      allow read: if isSignedIn();
+      allow create: if isOwner(userId) && request.resource.data.keys().hasAll(['uid', 'displayName', 'createdAt']);
+      allow update: if isOwner(userId) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName', 'credits', 'unlockedGenes', 'rank']);
+    }
+
+    // Species Rules
+    match /species/{speciesId} {
+      function isValidSpecies(data) {
+        return data.name is string && data.name.size() <= 100 &&
+               data.dnaSequence is string && data.dnaSequence.size() <= 5000;
+      }
+      
+      allow read: if isSignedIn() && (resource.data.isPublic == true || resource.data.ownerId == request.auth.uid);
+      allow create: if isSignedIn() && request.resource.data.ownerId == request.auth.uid && isValidSpecies(request.resource.data);
+      allow update: if isSignedIn() && resource.data.ownerId == request.auth.uid && isValidSpecies(request.resource.data);
+      allow delete: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+    }
+
+    // Battle Rules
+    match /battles/{battleId} {
+      allow read: if isSignedIn() && (request.auth.uid in resource.data.players);
+      allow create: if isSignedIn() && (request.auth.uid in request.resource.data.players);
+      allow update: if isSignedIn() && (request.auth.uid in resource.data.players);
+    }
+  }
+}
